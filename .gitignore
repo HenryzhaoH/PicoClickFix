@@ -1,0 +1,9 @@
+# 构建产物 (由 build.ps1 / CI 生成)
+*.exe
+*.exe.sha256
+*.pdb
+
+# 运行与调试产生的文件
+*.log
+*.png
+*.png.txt

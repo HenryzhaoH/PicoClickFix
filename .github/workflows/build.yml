@@ -1,0 +1,60 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        shell: pwsh
+        run: ./build.ps1
+
+      - name: Self-test (logic only, no interactive desktop on CI)
+        shell: pwsh
+        run: |
+          ./PicoClickFix.exe --selftest --no-hook | Out-Host
+          if ($LASTEXITCODE -ne 0) { throw "selftest failed: $LASTEXITCODE" }
+
+      - name: Checksum
+        shell: pwsh
+        run: |
+          $h = (Get-FileHash PicoClickFix.exe -Algorithm SHA256).Hash.ToLower()
+          "$h  PicoClickFix.exe" | Set-Content -Encoding ascii PicoClickFix.exe.sha256
+          Get-Content PicoClickFix.exe.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PicoClickFix
+          path: |
+            PicoClickFix.exe
+            PicoClickFix.exe.sha256
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: PicoClickFix
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            PicoClickFix.exe
+            PicoClickFix.exe.sha256
+          generate_release_notes: true
