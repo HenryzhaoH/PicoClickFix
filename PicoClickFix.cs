@@ -548,7 +548,7 @@ class MainForm : Form
         using (var g = Graphics.FromHwnd(IntPtr.Zero)) scale = g.DpiX / 96f;
         SuspendLayout();
         AutoScaleMode = AutoScaleMode.None;
-        Text = "PicoClickFix — Steam 手柄点击去重";
+        Text = "PicoClickFix " + Program.Version + " — Steam 手柄点击去重";
         Font = new Font("Microsoft YaHei UI", 9f);
         ClientSize = new Size(S(640), S(588));
         StartPosition = FormStartPosition.CenterScreen;
@@ -902,6 +902,17 @@ static class Program
         try { Native.SetProcessDPIAware(); } catch { }
     }
 
+    /// 版本号: CI 编译时由 build.ps1 -Version 写入程序集信息; 本地编译为 "dev"
+    public static string Version
+    {
+        get
+        {
+            var a = (System.Reflection.AssemblyInformationalVersionAttribute)Attribute.GetCustomAttribute(
+                typeof(Program).Assembly, typeof(System.Reflection.AssemblyInformationalVersionAttribute));
+            return a != null ? "v" + a.InformationalVersion : "dev";
+        }
+    }
+
     [STAThread]
     static int Main(string[] args)
     {
@@ -951,7 +962,7 @@ static class Program
         engine.D.WindowMs = settings.WindowMs;
         engine.VerboseLog = settings.VerboseLog;
         try { Directory.CreateDirectory(Settings.Dir); engine.LogPath = Path.Combine(Settings.Dir, "PicoClickFix.log"); } catch { }
-        engine.Post(string.Format("启动: 管理员={0}, 标记=0x{1:X}, 时间窗={2}ms, 去重={3}, 详细日志={4}", isAdmin, settings.Marker, settings.WindowMs, settings.Enabled ? "启用" : "停用", settings.VerboseLog ? "开启" : "关闭"));
+        engine.Post(string.Format("启动 " + Program.Version + ": 管理员={0}, 标记=0x{1:X}, 时间窗={2}ms, 去重={3}, 详细日志={4}", isAdmin, settings.Marker, settings.WindowMs, settings.Enabled ? "启用" : "停用", settings.VerboseLog ? "开启" : "关闭"));
         engine.Start();
 
         Application.EnableVisualStyles();

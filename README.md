@@ -80,6 +80,7 @@ PicoClickFix 安装自己的 `WH_MOUSE_LL` 钩子，对每个按键分别判断�
 ```powershell
 .\build.ps1             # 编译 PicoClickFix.exe（嵌入 PicoClickFix.ico）
 .\build.ps1 -RegenIcon  # 重新生成图标后编译
+.\build.ps1 -Version 1.0.5  # 把版本号写入 exe
 ```
 
 ### 自测
@@ -99,9 +100,17 @@ PicoClickFix 安装自己的 `WH_MOUSE_LL` 钩子，对每个按键分别判断�
 | `--make-icon <ico>` | 生成图标文件 |
 | `--snapshot <png>` | 截取主窗口并导出控件位置（界面调试用） |
 
-## CI
+## CI 与自动发布
 
-`.github/workflows/build.yml` 会在每次 push 和 PR 时，在 `windows-latest` 上编译并运行 `--selftest --no-hook`，并把 `PicoClickFix.exe` 上传为构建产物。推送 `v*` 标签（例如 `v1.0.0`）时，会自动创建 GitHub Release，并附上 exe 及其 SHA-256 校验文件。
+`.github/workflows/build.yml`：
+
+- **push 到 `main`**：在 `windows-latest` 上编译，运行 `--selftest --no-hook`，然后**自动发布一个 GitHub Release**，附上 `PicoClickFix.exe` 和 SHA-256 校验文件，并自动生成更新说明。只改了 `*.md`、`LICENSE`、`.gitignore`、`.gitattributes` 的提交不会触发构建和发布。
+- **Pull Request**：只编译和自测，不发布。
+- **手动运行**：在 Actions 页面点 *Run workflow*，对 `main` 运行时同样会发布。
+
+版本号为 `VERSION` 文件里的“主.次”加上构建序号，例如 `VERSION` 为 `1.0`、第 12 次运行时，版本就是 `v1.0.12`。版本号会写入 exe 的文件属性和窗口标题；本地用 `.\build.ps1` 编译时显示为 `dev`，也可以用 `.\build.ps1 -Version 1.0.99` 手动指定。要升级主/次版本，直接修改 `VERSION` 即可。
+
+> 构建序号对整个 workflow 计数，PR 的运行也会占用序号，所以发布版本号可能不连续。
 
 ## 许可证
 
